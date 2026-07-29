@@ -361,7 +361,10 @@ function renderPrecioPanel(){
       </div>
       <div class="helper">Costos fijos: divide tus gastos mensuales (luz, alquiler, internet) entre cuántas piezas haces al mes.</div>
 
-      <button class="btn turq" id="calcBtn" type="button" style="margin-top:6px;">Calcular precio</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn turq" id="calcBtn" type="button" style="margin-top:6px;">Calcular precio</button>
+        <button class="btn ghost" id="clearFormBtn" type="button" style="margin-top:6px;">+ Nuevo producto (limpiar)</button>
+      </div>
 
       <div class="result" id="resultBox" style="display:none;"></div>
       <button class="btn" id="saveProdBtn" type="button" style="display:none;margin-top:16px;">Guardar producto en mi catálogo</button>
@@ -376,6 +379,21 @@ function renderPrecioPanel(){
   });
 
   document.getElementById('calcBtn').addEventListener('click', calcularPrecio);
+  document.getElementById('clearFormBtn').addEventListener('click', limpiarFormularioPrecio);
+}
+
+function limpiarFormularioPrecio(){
+  document.getElementById('p_name').value='';
+  document.getElementById('p_hours').value='';
+  document.getElementById('p_hourrate').value='';
+  document.getElementById('p_fixed').value='';
+  document.getElementById('p_margin').value='';
+  materials = [{name:'', cost:''}];
+  renderMaterialsList();
+  document.getElementById('resultBox').style.display='none';
+  document.getElementById('resultBox').innerHTML='';
+  document.getElementById('saveProdBtn').style.display='none';
+  lastCalc = null;
 }
 
 function renderMaterialsList(){
@@ -441,6 +459,7 @@ function calcularPrecio(){
     saveProducts(products);
     toast('Producto guardado en tu catálogo 🎉');
     renderCatalogoPanel();
+    limpiarFormularioPrecio();
   };
 }
 
