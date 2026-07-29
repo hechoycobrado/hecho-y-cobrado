@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hecho y Cobrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Caveat:wght@600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF3E7;
+    --ink:#2B1B2F;
+    --fuchsia:#E63888;
+    --fuchsia-deep:#B81F65;
+    --marigold:#F3A73B;
+    --turquoise:#128C8C;
+    --violet:#6E3FA3;
+    --card:#FFFFFF;
+    --line:#EADFCB;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Work Sans', sans-serif; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  h1,h2,h3{font-family:'Baloo 2', sans-serif;font-weight:700;margin:0 0 .4em;line-height:1.15;}
+  .accent{font-family:'Caveat',cursive;font-weight:700;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px;}
+  input,select,textarea{
+    font-family:'Work Sans',sans-serif;
+    font-size:1rem;
+    padding:10px 12px;
+    border-radius:10px;
+    border:2px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    width:100%;
+  }
+  input:focus,select:focus,textarea:focus{outline:3px solid var(--turquoise);outline-offset:1px;border-color:var(--turquoise);}
+  label{font-weight:600;font-size:.9rem;display:block;margin-bottom:6px;color:#5a4550;}
+  .field{margin-bottom:16px;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row > .field{flex:1;min-width:140px;}
+  button{
+    font-family:'Baloo 2', sans-serif;font-weight:700;cursor:pointer;border:none;border-radius:999px;
+  }
+  .btn{
+    background:var(--fuchsia);color:#fff;padding:14px 26px;font-size:1rem;
+    box-shadow:0 6px 0 var(--fuchsia-deep);
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--fuchsia-deep);}
+  .btn.turq{background:var(--turquoise);box-shadow:0 6px 0 #0b5f5f;}
+  .btn.ghost{
+    background:transparent;color:var(--fuchsia-deep);box-shadow:none;border:2px solid var(--fuchsia-deep);
+    padding:10px 18px;
+  }
+  .btn.small{padding:8px 16px;font-size:.85rem;box-shadow:0 4px 0 var(--fuchsia-deep);}
+  .btn.small.turq{box-shadow:0 4px 0 #0b5f5f;}
+
+  header.top{padding:22px 0;}
+  .logo{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.3rem;color:var(--fuchsia-deep);}
+  .logo span{color:var(--turquoise);}
+
+  .tabs{display:flex;gap:10px;margin-bottom:28px;}
+  .tab-btn{
+    flex:1;padding:14px;border-radius:16px;font-size:1rem;
+    background:#fff;color:#8a6b78;box-shadow:0 3px 0 var(--line);border:2px solid var(--line);
+  }
+  .tab-btn.active{
+    background:var(--fuchsia);color:#fff;border-color:var(--fuchsia-deep);box-shadow:0 3px 0 var(--fuchsia-deep);
+  }
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .card{
+    background:var(--card);border-radius:18px;padding:24px;margin-bottom:20px;
+    box-shadow:0 10px 24px -16px rgba(43,27,47,.3);
+  }
+  .card h2{font-size:1.25rem;color:var(--fuchsia-deep);}
+  .helper{font-size:.85rem;color:#8a6b78;margin-top:-8px;margin-bottom:14px;}
+
+  .mat-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px;}
+  .mat-row .field{margin-bottom:0;flex:1;}
+  .icon-btn{
+    width:40px;height:40px;border-radius:10px;background:#FCE3EE;color:var(--fuchsia-deep);
+    font-size:1.1rem;flex-shrink:0;box-shadow:none;
+  }
+
+  .result{
+    background:linear-gradient(135deg,var(--marigold),var(--fuchsia) 60%,var(--violet));
+    color:#fff;border-radius:18px;padding:26px;margin-top:8px;
+  }
+  .result .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;}
+  .result .box{background:rgba(255,255,255,.16);border-radius:14px;padding:14px;}
+  .result .box .label{font-size:.8rem;opacity:.9;}
+  .result .box .value{font-family:'Baloo 2',sans-serif;font-size:1.5rem;margin-top:2px;}
+
+  .prod-item{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    background:#FFF9F2;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;
+  }
+  .prod-item .name{font-weight:700;font-family:'Baloo 2',sans-serif;}
+  .prod-item .price{color:var(--fuchsia-deep);font-weight:700;}
+  .prod-item label.chk{display:flex;align-items:center;gap:8px;font-weight:500;font-size:.9rem;margin:0;}
+  .prod-item input[type=checkbox]{width:auto;}
+
+  .field-tag{
+    display:inline-flex;align-items:center;gap:6px;background:#EAF6F6;color:var(--turquoise);
+    border-radius:999px;padding:6px 14px;margin:4px 6px 4px 0;font-weight:600;font-size:.85rem;
+  }
+  .field-tag button{background:none;color:var(--turquoise);font-size:1rem;padding:0;box-shadow:none;}
+
+  .link-box{
+    display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;
+  }
+  .link-box input{flex:1;min-width:200px;background:#FFF9F2;}
+
+  /* CLIENT VIEW */
+  .shop-header{
+    background:linear-gradient(135deg,var(--fuchsia),var(--violet));color:#fff;
+    border-radius:20px;padding:28px;text-align:center;margin-bottom:24px;
+  }
+  .catalog-grid{display:grid;grid-template-columns:1fr;gap:16px;}
+  .catalog-card{
+    background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 24px -16px rgba(43,27,47,.3);
+  }
+  .catalog-card .cprice{color:var(--fuchsia-deep);font-family:'Baloo 2',sans-serif;font-size:1.3rem;}
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(43,27,47,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal-bg.open{display:flex;}
+  .modal{
+    background:#fff;border-radius:20px;padding:26px;max-width:440px;width:100%;max-height:88vh;overflow:auto;
+  }
+  .empty{
+    text-align:center;padding:40px 20px;color:#8a6b78;
+  }
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:60;
+  }
+  .toast.show{opacity:1;}
+
+  @media(max-width:600px){
+    .result .grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalContent"></div></div>
+
+<script>
+/* ===================== STORAGE ===================== */
+const KEY_PRODUCTS = 'hyc_products';
+const KEY_SETTINGS = 'hyc_settings';
+const KEY_FIELDS = 'hyc_fields';
+
+function loadProducts(){ try{return JSON.parse(localStorage.getItem(KEY_PRODUCTS))||[];}catch(e){return [];} }
+function saveProducts(p){ localStorage.setItem(KEY_PRODUCTS, JSON.stringify(p)); }
+function loadSettings(){ try{return JSON.parse(localStorage.getItem(KEY_SETTINGS))|| {shopName:'', whatsapp:''};}catch(e){return {shopName:'',whatsapp:''};} }
+function saveSettings(s){ localStorage.setItem(KEY_SETTINGS, JSON.stringify(s)); }
+function loadFields(){ try{return JSON.parse(localStorage.getItem(KEY_FIELDS))||['Color','Tamaño']; }catch(e){return ['Color','Tamaño'];} }
+function saveFields(f){ localStorage.setItem(KEY_FIELDS, JSON.stringify(f)); }
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ===================== ESTADO GLOBAL ===================== */
+let materials = [{name:'', cost:''}];
+let lastCalc = null;
+
+/* ===================== ROUTING: cliente vs artesana ===================== */
+const params = new URLSearchParams(window.location.search);
+const catalogData = params.get('catalog');
+
+if(catalogData){
+  renderClientView(catalogData);
+} else {
+  renderAdminView();
+}
+
+/* ===================== VISTA CLIENTE ===================== */
+function decodeCatalog(str){
+  try{
+    const json = decodeURIComponent(escape(atob(str)));
+    return JSON.parse(json);
+  }catch(e){ return null; }
+}
+
+function renderClientView(str){
+  const data = decodeCatalog(str);
+  const app = document.getElementById('app');
+  if(!data || !data.products || !data.products.length){
+    app.innerHTML = `<div class="wrap" style="padding-top:60px;"><div class="empty"><h2>Este catálogo no se pudo abrir 😕</h2><p>Pídele a la artesana que te comparta el link de nuevo.</p></div></div>`;
+    return;
+  }
+  const shop = data.shopName || 'Mi Taller';
+  const fields = data.fields || [];
+
+  app.innerHTML = `
+    <div class="wrap" style="padding-top:20px;">
+      <div class="shop-header">
+        <div style="font-size:.85rem;opacity:.85;letter-spacing:.04em;text-transform:uppercase;">Catálogo de</div>
+        <h1 style="color:#fff;">${escapeHtml(shop)}</h1>
+        <p style="margin:0;opacity:.9;">Elige tu producto y cuéntanos los detalles 🧵</p>
+      </div>
+      <div class="catalog-grid" id="catGrid"></div>
+    </div>
+  `;
+
+  const grid = document.getElementById('catGrid');
+  data.products.forEach((p,idx)=>{
+    const card = document.createElement('div');
+    card.className='catalog-card';
+    card.innerHTML = `
+      <div class="name" style="font-family:'Baloo 2',sans-serif;font-size:1.1rem;">${escapeHtml(p.name)}</div>
+      <div class="cprice">$${Number(p.price).toFixed(2)}</div>
+      <button class="btn turq small" style="margin-top:12px;" data-idx="${idx}">Pedir este producto</button>
+    `;
+    grid.appendChild(card);
+    card.querySelector('button').addEventListener('click', ()=> openOrderModal(data, p));
+  });
+}
+
+function openOrderModal(data, product){
+  const fields = data.fields || [];
+  const modalBg = document.getElementById('modalBg');
+  const modal = document.getElementById('modalContent');
+
+  let fieldInputs = fields.map((f,i)=>`
+    <div class="field">
+      <label>${escapeHtml(f)}</label>
+      <input type="text" id="ord_field_${i}" placeholder="${escapeHtml(f)}">
+    </div>
+  `).join('');
+
+  modal.innerHTML = `
+    <h2 style="color:var(--fuchsia-deep);">${escapeHtml(product.name)}</h2>
+    <p class="helper" style="margin-bottom:16px;">Precio: <strong>$${Number(product.price).toFixed(2)}</strong></p>
+    <div class="field">
+      <label>Tu nombre</label>
+      <input type="text" id="ord_name" placeholder="¿Cómo te llamas?">
+    </div>
+    ${fieldInputs}
+    <div class="field">
+      <label>¿Algo más que quieras contarnos?</label>
+      <textarea id="ord_notes" rows="2" placeholder="Opcional"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px;">
+      <button class="btn" id="ord_send" style="flex:1;">Enviar pedido por WhatsApp</button>
+      <button class="btn ghost" id="ord_cancel">Cancelar</button>
+    </div>
+  `;
+  modalBg.classList.add('open');
+  document.getElementById('ord_cancel').onclick = ()=> modalBg.classList.remove('open');
+
+  document.getElementById('ord_send').onclick = ()=>{
+    const name = document.getElementById('ord_name').value.trim();
+    const notes = document.getElementById('ord_notes').value.trim();
+    let lines = [];
+    lines.push(`¡Hola! Quiero hacer un pedido 🧵`);
+    lines.push(`Producto: ${product.name}`);
+    lines.push(`Precio: $${Number(product.price).toFixed(2)}`);
+    if(name) lines.push(`Nombre: ${name}`);
+    fields.forEach((f,i)=>{
+      const v = document.getElementById('ord_field_'+i).value.trim();
+      if(v) lines.push(`${f}: ${v}`);
+    });
+    if(notes) lines.push(`Notas: ${notes}`);
+    const text = encodeURIComponent(lines.join('\n'));
+    const phone = (data.whatsapp||'').replace(/[^0-9]/g,'');
+    if(!phone){
+      alert('La artesana todavía no configuró su número de WhatsApp.');
+      return;
+    }
+    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    modalBg.classList.remove('open');
+  };
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+/* ===================== VISTA ARTESANA (ADMIN) ===================== */
+function renderAdminView(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <header class="top"><div class="wrap"><div class="logo">Hecho <span>y</span> Cobrado</div></div></header>
+    <div class="wrap">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="precio">🧮 Precificación</button>
+        <button class="tab-btn" data-tab="catalogo">🛍️ Catálogo</button>
+      </div>
+      <div class="panel active" id="panel-precio"></div>
+      <div class="panel" id="panel-catalogo"></div>
+    </div>
+  `;
+
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  renderPrecioPanel();
+  renderCatalogoPanel();
+}
+
+/* --------- PANEL PRECIFICACIÓN --------- */
+function renderPrecioPanel(){
+  const panel = document.getElementById('panel-precio');
+  panel.innerHTML = `
+    <div class="card">
+      <h2>Calcula el precio de tu producto</h2>
+      <div class="field">
+        <label>Nombre del producto</label>
+        <input type="text" id="p_name" placeholder="Ej: Chalina tejida a mano">
+      </div>
+
+      <label>Materiales usados</label>
+      <div class="helper">Agrega cada material y lo que gastaste en él</div>
+      <div id="materialsList"></div>
+      <button class="btn ghost small" id="addMaterial" type="button">+ Agregar material</button>
+
+      <div class="row" style="margin-top:20px;">
+        <div class="field">
+          <label>Horas de trabajo</label>
+          <input type="number" id="p_hours" placeholder="Ej: 3" min="0" step="0.5">
+        </div>
+        <div class="field">
+          <label>Valor de tu hora ($)</label>
+          <input type="number" id="p_hourrate" placeholder="Ej: 5" min="0" step="0.5">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Costos fijos por producto ($)</label>
+          <input type="number" id="p_fixed" placeholder="Ej: 2" min="0" step="0.5">
+        </div>
+        <div class="field">
+          <label>Margen de ganancia deseado (%)</label>
+          <input type="number" id="p_margin" placeholder="Ej: 40" min="0" step="1">
+        </div>
+      </div>
+      <div class="helper">Costos fijos: divide tus gastos mensuales (luz, alquiler, internet) entre cuántas piezas haces al mes.</div>
+
+      <button class="btn turq" id="calcBtn" type="button" style="margin-top:6px;">Calcular precio</button>
+
+      <div class="result" id="resultBox" style="display:none;"></div>
+      <button class="btn" id="saveProdBtn" type="button" style="display:none;margin-top:16px;">Guardar producto en mi catálogo</button>
+    </div>
+  `;
+
+  renderMaterialsList();
+
+  document.getElementById('addMaterial').addEventListener('click', ()=>{
+    materials.push({name:'',cost:''});
+    renderMaterialsList();
+  });
+
+  document.getElementById('calcBtn').addEventListener('click', calcularPrecio);
+}
+
+function renderMaterialsList(){
+  const list = document.getElementById('materialsList');
+  list.innerHTML = materials.map((m,i)=>`
+    <div class="mat-row">
+      <div class="field">
+        <input type="text" placeholder="Material" value="${escapeHtml(m.name)}" data-idx="${i}" data-field="name" class="mat-input">
+      </div>
+      <div class="field" style="max-width:120px;">
+        <input type="number" placeholder="Costo $" value="${m.cost}" data-idx="${i}" data-field="cost" class="mat-input" min="0" step="0.1">
+      </div>
+      <button class="icon-btn" type="button" data-idx="${i}" onclick="removeMaterial(${i})">✕</button>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.mat-input').forEach(inp=>{
+    inp.addEventListener('input', (e)=>{
+      const idx = e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      materials[idx][field] = e.target.value;
+    });
+  });
+}
+
+function removeMaterial(i){
+  materials.splice(i,1);
+  if(materials.length===0) materials.push({name:'',cost:''});
+  renderMaterialsList();
+}
+
+function calcularPrecio(){
+  const name = document.getElementById('p_name').value.trim();
+  const hours = parseFloat(document.getElementById('p_hours').value)||0;
+  const hourRate = parseFloat(document.getElementById('p_hourrate').value)||0;
+  const fixed = parseFloat(document.getElementById('p_fixed').value)||0;
+  const margin = parseFloat(document.getElementById('p_margin').value)||0;
+
+  const totalMaterials = materials.reduce((sum,m)=> sum + (parseFloat(m.cost)||0), 0);
+  const laborCost = hours*hourRate;
+  const totalCost = totalMaterials + laborCost + fixed;
+  const idealPrice = totalCost + (totalCost*margin/100);
+
+  lastCalc = {name, totalMaterials, laborCost, fixed, totalCost, idealPrice};
+
+  const box = document.getElementById('resultBox');
+  box.style.display='block';
+  box.innerHTML = `
+    <div style="font-family:'Baloo 2',sans-serif;font-size:1.1rem;">Resultado para ${name? escapeHtml(name): 'tu producto'}</div>
+    <div class="grid">
+      <div class="box"><div class="label">Costo total</div><div class="value">$${totalCost.toFixed(2)}</div></div>
+      <div class="box"><div class="label">Precio mínimo</div><div class="value">$${totalCost.toFixed(2)}</div></div>
+      <div class="box"><div class="label">Precio ideal de venta</div><div class="value">$${idealPrice.toFixed(2)}</div></div>
+      <div class="box"><div class="label">Ganancia por pieza</div><div class="value">$${(idealPrice-totalCost).toFixed(2)}</div></div>
+    </div>
+  `;
+
+  const saveBtn = document.getElementById('saveProdBtn');
+  saveBtn.style.display = name ? 'inline-flex' : 'none';
+  saveBtn.onclick = ()=>{
+    const products = loadProducts();
+    products.push({ id: Date.now(), name, price: idealPrice.toFixed(2) });
+    saveProducts(products);
+    toast('Producto guardado en tu catálogo 🎉');
+    renderCatalogoPanel();
+  };
+}
+
+/* --------- PANEL CATÁLOGO --------- */
+function renderCatalogoPanel(){
+  const panel = document.getElementById('panel-catalogo');
+  const settings = loadSettings();
+  const fields = loadFields();
+  const products = loadProducts();
+
+  panel.innerHTML = `
+    <div class="card">
+      <h2>Datos de tu taller</h2>
+      <div class="row">
+        <div class="field">
+          <label>Nombre de tu taller</label>
+          <input type="text" id="c_shopname" placeholder="Ej: Manos de Lucía" value="${escapeHtml(settings.shopName||'')}">
+        </div>
+        <div class="field">
+          <label>Tu WhatsApp (con código de país, solo números)</label>
+          <input type="text" id="c_whatsapp" placeholder="Ej: 521234567890" value="${escapeHtml(settings.whatsapp||'')}">
+        </div>
+      </div>
+      <div class="field">
+        <label>Dirección donde vas a subir esta página</label>
+        <input type="text" id="c_baseurl" placeholder="Ej: https://tudominio.com/hecho-y-cobrado-app.html" value="${escapeHtml(settings.baseUrl||'')}">
+      </div>
+      <div class="helper">Completa esto con la dirección real donde vas a alojar el archivo. Mientras la pruebas aquí sin subirla a ningún lado, el link generado no va a funcionar todavía — es normal.</div>
+    </div>
+
+    <div class="card">
+      <h2>Campos que quieres pedirle a tu clienta</h2>
+      <div class="helper">Ej: Color, Tamaño, Acabado. Aparecerán en el formulario de pedido.</div>
+      <div id="fieldTags"></div>
+      <div class="row" style="margin-top:8px;">
+        <div class="field" style="flex:2;">
+          <input type="text" id="newFieldInput" placeholder="Ej: Color">
+        </div>
+        <button class="btn ghost small" id="addFieldBtn" type="button">+ Agregar campo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tus productos guardados</h2>
+      <div id="prodList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Generar catálogo para compartir</h2>
+      <div class="helper">Selecciona arriba los productos que quieres incluir, luego genera tu link.</div>
+      <button class="btn" id="genLinkBtn" type="button">Generar link del catálogo</button>
+      <div class="helper" id="linkWarn" style="display:none;color:var(--fuchsia-deep);font-weight:600;">Completa "Dirección donde vas a subir esta página" arriba para generar el link final.</div>
+      <div class="link-box" id="linkBox" style="display:none;">
+        <input type="text" id="genLinkInput" readonly>
+        <button class="btn turq small" id="copyLinkBtn" type="button">Copiar link</button>
+      </div>
+    </div>
+  `;
+
+  // Settings save on change
+  document.getElementById('c_shopname').addEventListener('input', (e)=>{
+    const s = loadSettings(); s.shopName = e.target.value; saveSettings(s);
+  });
+  document.getElementById('c_whatsapp').addEventListener('input', (e)=>{
+    const s = loadSettings(); s.whatsapp = e.target.value; saveSettings(s);
+  });
+  document.getElementById('c_baseurl').addEventListener('input', (e)=>{
+    const s = loadSettings(); s.baseUrl = e.target.value; saveSettings(s);
+  });
+
+  renderFieldTags();
+  document.getElementById('addFieldBtn').addEventListener('click', ()=>{
+    const input = document.getElementById('newFieldInput');
+    const val = input.value.trim();
+    if(!val) return;
+    const f = loadFields();
+    f.push(val);
+    saveFields(f);
+    input.value='';
+    renderFieldTags();
+  });
+
+  renderProdList();
+
+  document.getElementById('genLinkBtn').addEventListener('click', generarLink);
+}
+
+function renderFieldTags(){
+  const wrap = document.getElementById('fieldTags');
+  const fields = loadFields();
+  wrap.innerHTML = fields.map((f,i)=>`
+    <span class="field-tag">${escapeHtml(f)} <button type="button" onclick="removeField(${i})">✕</button></span>
+  `).join('') || '<span class="helper">Todavía no agregaste campos.</span>';
+}
+function removeField(i){
+  const f = loadFields();
+  f.splice(i,1);
+  saveFields(f);
+  renderFieldTags();
+}
+
+function renderProdList(){
+  const wrap = document.getElementById('prodList');
+  const products = loadProducts();
+  if(!products.length){
+    wrap.innerHTML = `<div class="empty">Aún no guardaste productos. Ve a la pestaña de Precificación para calcular y guardar el primero. 🧮</div>`;
+    return;
+  }
+  wrap.innerHTML = products.map(p=>`
+    <div class="prod-item">
+      <label class="chk">
+        <input type="checkbox" class="prod-check" data-id="${p.id}" checked>
+        <span class="name">${escapeHtml(p.name)}</span>
+      </label>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="price">$${Number(p.price).toFixed(2)}</span>
+        <button class="icon-btn" type="button" onclick="removeProduct(${p.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeProduct(id){
+  let products = loadProducts();
+  products = products.filter(p=>p.id!==id);
+  saveProducts(products);
+  renderProdList();
+}
+
+function generarLink(){
+  const settings = loadSettings();
+  const fields = loadFields();
+  const products = loadProducts();
+  const checks = document.querySelectorAll('.prod-check:checked');
+  const selectedIds = Array.from(checks).map(c=> Number(c.dataset.id));
+  const selected = products.filter(p=> selectedIds.includes(p.id)).map(p=>({name:p.name, price:p.price}));
+
+  if(!settings.whatsapp){
+    alert('Agrega tu número de WhatsApp antes de generar el link.');
+    return;
+  }
+  if(!selected.length){
+    alert('Selecciona al menos un producto para incluir en el catálogo.');
+    return;
+  }
+
+  const payload = {
+    shopName: settings.shopName || 'Mi Taller',
+    whatsapp: settings.whatsapp,
+    fields: fields,
+    products: selected
+  };
+  const json = JSON.stringify(payload);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+
+  let base = (settings.baseUrl||'').trim();
+  const box = document.getElementById('linkBox');
+  const input = document.getElementById('genLinkInput');
+  const warn = document.getElementById('linkWarn');
+
+  if(!base){
+    box.style.display='flex';
+    input.value = `(falta la dirección real) ?catalog=${b64}`;
+    warn.style.display='block';
+    return;
+  }
+  warn.style.display='none';
+  const url = `${base}?catalog=${b64}`;
+  box.style.display='flex';
+  input.value = url;
+
+  document.getElementById('copyLinkBtn').onclick = ()=>{
+    input.select();
+    document.execCommand('copy');
+    toast('¡Link copiado! Ya puedes compartirlo 🎉');
+  };
+}
+</script>
+</body>
+</html>
