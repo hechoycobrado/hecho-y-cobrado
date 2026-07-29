@@ -498,7 +498,7 @@ function renderCatalogoPanel(){
         <button class="btn turq small" id="copyLinkBtn" type="button">Copiar link</button>
         <button class="btn ghost small" id="shortenLinkBtn" type="button">Acortar link</button>
       </div>
-      <div class="helper" id="shortenHelp" style="display:none;">Se va a abrir is.gd en una pestaña nueva. Pega el link que copiaste, genera el link corto y compártelo con tu clienta.</div>
+      <div class="helper" id="shortenHelp" style="display:none;">Se va a abrir TinyURL en una pestaña nueva. Pega el link que copiaste, genera el link corto y compártelo con tu clienta.</div>
     </div>
   `;
 
@@ -624,8 +624,8 @@ function generarLink(){
     input.select();
     document.execCommand('copy');
     document.getElementById('shortenHelp').style.display='block';
-    window.open('https://is.gd/create.php', '_blank');
-    toast('Link copiado — pégalo en is.gd para acortarlo');
+    window.open('https://tinyurl.com/app', '_blank');
+    toast('Link copiado — pégalo en TinyURL para acortarlo');
   };
 }
 </script>
